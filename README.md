@@ -10,7 +10,7 @@ This project predicts Urban Heat Island intensity (High / Medium / Low) across t
 
 | City | Country | Grid Points | Model | F1 Score |
 |------|---------|-------------|-------|----------|
-| Rio de Janeiro | Brazil | 28,488 | XGBoost | 0.997 |
+| Rio de Janeiro | Brazil | 28,488 | XGBoost | 0.96 |
 | Santiago | Chile | 21,662 | Random Forest | 0.690 |
 | Freetown | Sierra Leone | 14,105 | RF+XGB Ensemble (Transfer) | 0.58 |
 
