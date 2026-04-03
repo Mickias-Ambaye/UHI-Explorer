@@ -274,6 +274,8 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   border-radius:0 0 0 var(--radius-xs)}
 .model-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.3rem}
 .model-card .city{font-size:.78rem;color:var(--gold);font-weight:600;margin-bottom:1rem}
+.model-card:hover{border-color:var(--border3)!important;box-shadow:0 0 24px rgba(255,215,0,.08)!important}
+.model-detail-panel{animation:fadeSlide .4s var(--ease)}
 
 /* Confusion matrix */
 .conf-matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:1rem 0}
@@ -928,9 +930,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   <div class="content-wrap">
     <h2 class="section-header"><i class="fas fa-brain"></i><span>Modeling Deep Dive</span></h2>
 
-    <div class="sub-header"><i class="fas fa-trophy"></i> Model Comparison</div>
-    <div class="model-compare">
-      <div class="card model-card">
+    <div class="sub-header"><i class="fas fa-trophy"></i> Model Comparison <span class="dimmer" style="font-size:.75rem;font-weight:400;margin-left:.5rem">— click a card to explore</span></div>
+    <div class="model-compare" id="model-cards">
+      <div class="card model-card" data-model="rio" onclick="APP.selectModel('rio')" style="cursor:pointer;border-color:var(--border3)">
         <div class="model-badge">BEST</div>
         <h3>XGBoost — Rio de Janeiro</h3>
         <div class="city">Within-city classifier · 39 features</div>
@@ -941,7 +943,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
         </div>
         <p class="dim" style="font-size:.82rem">n_estimators=300, max_depth=8, lr=0.1. Class-weighted. Only 91 mismatches out of 28,488 points.</p>
       </div>
-      <div class="card model-card">
+      <div class="card model-card" data-model="santiago" onclick="APP.selectModel('santiago')" style="cursor:pointer">
         <h3>Random Forest — Santiago</h3>
         <div class="city">Within-city classifier · 39 features</div>
         <div class="perf-grid mb-1">
@@ -951,7 +953,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
         </div>
         <p class="dim" style="font-size:.82rem">min_samples_split=25, ccp_alpha=0.001. Constrained RF chosen over XGB — boosters overfit Medium class.</p>
       </div>
-      <div class="card model-card">
+      <div class="card model-card" data-model="freetown" onclick="APP.selectModel('freetown')" style="cursor:pointer">
         <h3>Specialist Ensemble — Freetown</h3>
         <div class="city">Cross-city transfer · 5 bands · PCA(3)</div>
         <div class="perf-grid mb-1">
@@ -963,27 +965,70 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
       </div>
     </div>
 
-    <div class="sub-header"><i class="fas fa-layer-group"></i> Feature Set Ablation (Brazil)</div>
-    <div class="card card-lg">
-      <div class="ablation-track" id="ablation-bars">
-        <div class="ablation-bar">
-          <div class="ablation-fill" data-height="93.4" style="height:0"><div class="val">0.934</div></div>
-          <div class="ablation-label">Spectral Only<br><span class="dimmer" style="font-size:.7rem">5 bands</span></div>
+    <!-- Dynamic model detail section -->
+    <div id="model-detail">
+      <div class="model-detail-panel active" data-model="rio">
+        <div class="sub-header"><i class="fas fa-layer-group"></i> Feature Set Ablation — Rio de Janeiro</div>
+        <div class="card card-lg">
+          <div class="ablation-track" id="ablation-bars">
+            <div class="ablation-bar"><div class="ablation-fill" data-height="93.4" style="height:0"><div class="val">0.934</div></div><div class="ablation-label">Spectral Only<br><span class="dimmer" style="font-size:.7rem">5 bands</span></div></div>
+            <div class="ablation-bar"><div class="ablation-fill" data-height="93.6" style="height:0"><div class="val">0.936</div></div><div class="ablation-label">+ Indices<br><span class="dimmer" style="font-size:.7rem">18 features</span></div></div>
+            <div class="ablation-bar"><div class="ablation-fill" data-height="94.7" style="height:0"><div class="val">0.947</div></div><div class="ablation-label">Full RF<br><span class="dimmer" style="font-size:.7rem">39 features</span></div></div>
+            <div class="ablation-bar"><div class="ablation-fill" data-height="95.9" style="height:0;background:linear-gradient(180deg,var(--gold),var(--green))"><div class="val">0.959</div></div><div class="ablation-label">XGBoost<br><span class="dimmer" style="font-size:.7rem">39 features</span></div></div>
+          </div>
+          <p class="dim text-center" style="font-size:.82rem;margin-top:1rem">5-fold stratified CV. First three bars show RF ablation — each feature group adds incremental value. XGBoost selected as final model (+1.2% over RF).</p>
         </div>
-        <div class="ablation-bar">
-          <div class="ablation-fill" data-height="93.6" style="height:0"><div class="val">0.936</div></div>
-          <div class="ablation-label">+ Indices<br><span class="dimmer" style="font-size:.7rem">18 features</span></div>
-        </div>
-        <div class="ablation-bar">
-          <div class="ablation-fill" data-height="94.7" style="height:0"><div class="val">0.947</div></div>
-          <div class="ablation-label">Full RF<br><span class="dimmer" style="font-size:.7rem">39 features</span></div>
-        </div>
-        <div class="ablation-bar">
-          <div class="ablation-fill" data-height="95.9" style="height:0;background:linear-gradient(180deg,var(--gold),var(--green))"><div class="val">0.959</div></div>
-          <div class="ablation-label">XGBoost<br><span class="dimmer" style="font-size:.7rem">39 features</span></div>
+        <div class="sub-header"><i class="fas fa-chart-bar"></i> Top Features — Rio</div>
+        <div class="card card-lg">
+          <div style="display:flex;flex-direction:column;gap:.4rem">
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">LWIR11</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:100%;background:var(--gold);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">25%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">NDMI</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:40%;background:var(--gold);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">10%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">LST</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:28%;background:var(--gold);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">7%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">Compactness</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:24%;background:var(--gold);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">6%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">NDVI</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:20%;background:var(--gold);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">5%</span></div>
+          </div>
+          <p class="dim" style="font-size:.82rem;margin-top:1rem">Thermal radiance dominates. Building morphology (compactness) confirms urban canyon effects. Material properties drive Rio's UHI — not topography.</p>
         </div>
       </div>
-      <p class="dim text-center" style="font-size:.82rem;margin-top:1rem">5-fold stratified CV on Brazil. First three bars show RF ablation — each feature group adds incremental value. XGBoost on the full 39 features was selected as the final model with +1.2% over RF.</p>
+
+      <div class="model-detail-panel" data-model="santiago" style="display:none">
+        <div class="sub-header"><i class="fas fa-mountain"></i> Why RF over XGBoost — Santiago</div>
+        <div class="card card-lg">
+          <p class="dim" style="font-size:.88rem;line-height:1.75">Santiago's Medium class dominates at 49.9% of samples and is spectrally ambiguous. Unconstrained XGBoost boosters overfit to this majority class at the expense of High and Low. A <strong class="gold">constrained Random Forest</strong> (min_samples_split=25, ccp_alpha=0.001) produces a more balanced, stable classifier with only 0.023 train-test gap.</p>
+        </div>
+        <div class="sub-header"><i class="fas fa-chart-bar"></i> Top Features — Santiago</div>
+        <div class="card card-lg">
+          <div style="display:flex;flex-direction:column;gap:.4rem">
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">Elevation</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:100%;background:var(--amber);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">20.4%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">Elev x LST</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:85%;background:var(--amber);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">17.4%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">LWIR11</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:52%;background:var(--amber);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">10.6%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">LST</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:42%;background:var(--amber);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">8.6%</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="mono gold" style="min-width:120px;font-size:.82rem">LST x Albedo</span><div style="flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden"><div style="height:100%;width:22%;background:var(--amber);border-radius:4px"></div></div><span class="mono" style="font-size:.82rem;min-width:45px;text-align:right">4.4%</span></div>
+          </div>
+          <p class="dim" style="font-size:.82rem;margin-top:1rem">Elevation + Elev x LST = 37.8% of importance. Topography overwhelms material properties. Thermal inversions in the Andean basin create 6-8°C gradients over short distances — unique among the three cities.</p>
+        </div>
+      </div>
+
+      <div class="model-detail-panel" data-model="freetown" style="display:none">
+        <div class="sub-header"><i class="fas fa-route"></i> Specialist Routing Strategy — Freetown</div>
+        <div class="card card-lg">
+          <p class="dim" style="font-size:.88rem;line-height:1.75;margin-bottom:1rem">No ground truth exists for Freetown. The ensemble routes each UHI class to the source city whose thermal signature best matches:</p>
+          <div class="routing-grid">
+            <div class="card card-accent"><h4><span style="color:var(--red)">&#9679;</span> <span class="gold">High → Brazil XGBoost</span></h4><p class="dim" style="font-size:.85rem;margin-top:.5rem">Rio's dense tropical core (concrete, asphalt, corrugated metal) matches Freetown's informal settlement hotspots.</p></div>
+            <div class="card card-accent"><h4><span style="color:var(--amber)">&#9679;</span> <span class="gold">Medium → Chile RF</span></h4><p class="dim" style="font-size:.85rem;margin-top:.5rem">Santiago's peri-urban transitions: moderate-density housing + partial tree cover best matches Freetown's mixed-use areas.</p></div>
+            <div class="card card-accent"><h4><span style="color:var(--green)">&#9679;</span> <span class="gold">Low → Combined RF+XGB</span></h4><p class="dim" style="font-size:.85rem;margin-top:.5rem">Pooled vegetation signal from both cities: Santiago irrigated parks + Rio coastal mangroves + Rio forested hillsides.</p></div>
+          </div>
+        </div>
+        <div class="sub-header"><i class="fas fa-compress-arrows-alt"></i> Transfer Pipeline</div>
+        <div class="card card-lg">
+          <div style="display:flex;flex-direction:column;gap:.6rem">
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="gold" style="font-size:.82rem;font-weight:600;min-width:160px">39 → 5 features</span><span class="dim" style="font-size:.82rem">Only lwir11, LST, SWIR2_NIR, blue, nir08 transfer across cities</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="gold" style="font-size:.82rem;font-weight:600;min-width:160px">Per-city QT</span><span class="dim" style="font-size:.82rem">QuantileTransformer fitted independently — removes absolute temperature scale</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="gold" style="font-size:.82rem;font-weight:600;min-width:160px">PCA(3) → 96%</span><span class="dim" style="font-size:.82rem">3 components retain 96% variance on shared rotation matrix</span></div>
+            <div style="display:flex;align-items:center;gap:.8rem"><span class="gold" style="font-size:.82rem;font-weight:600;min-width:160px">Nelder-Mead</span><span class="dim" style="font-size:.82rem">Probability calibration minimizing Brier score on pseudo-labels</span></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="sub-header"><i class="fas fa-exchange-alt"></i> Cross-City Transfer (LOCO)</div>
@@ -1753,6 +1798,21 @@ const APP = {
         bar.style.height = (h / 100 * 150) + 'px';
       });
     }, 200);
+  },
+
+  /* ─── MODEL SELECTOR ─── */
+  selectModel(model) {
+    // Highlight selected card
+    document.querySelectorAll('#model-cards .model-card').forEach(c => {
+      c.style.borderColor = c.dataset.model === model ? 'var(--border3)' : 'var(--border)';
+      c.style.boxShadow = c.dataset.model === model ? '0 0 24px rgba(255,215,0,.08)' : 'none';
+    });
+    // Show corresponding detail panel
+    document.querySelectorAll('.model-detail-panel').forEach(p => {
+      p.style.display = p.dataset.model === model ? 'block' : 'none';
+    });
+    // Re-animate ablation bars if Rio selected
+    if (model === 'rio') this.animateAblation();
   }
 };
 
