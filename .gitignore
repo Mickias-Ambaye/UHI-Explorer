@@ -1,0 +1,9 @@
+# Old explorer (replaced by index.html)
+uhi-explorer.html
+
+# Editor/system files
+.claude/
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db
