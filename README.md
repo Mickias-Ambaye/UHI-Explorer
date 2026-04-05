@@ -2,7 +2,7 @@
 
 Interactive web-based exploration of Urban Heat Island (UHI) classification across three cities using satellite imagery and machine learning.
 
-**[View the Live Explorer](https://mickiasambaye.github.io/UHI-Explorer/)**
+**[View the Live Explorer](https://mickias-ambaye.github.io/UHI-Explorer/)**
 
 ## Overview
 
